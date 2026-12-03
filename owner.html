@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner login | PRO TEC</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+[hidden]{display:none!important}
+.oc{max-width:420px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.sc{background:#fff;border:1px solid var(--bd);border-top:4px solid var(--or);border-radius:12px;padding:20px}
+.sc b{display:block;font:700 30px Poppins,sans-serif;color:var(--od)}.sc span{color:var(--mu);font-size:14px}
+.ob{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:22px;margin-bottom:28px}
+.ob h2{font-size:22px;margin-bottom:6px}
+.fr{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--bd);flex-wrap:wrap}
+.fr .m{flex:1 1 300px}.fr p{margin:6px 0 0}.fr small{color:var(--mu)}
+.fa{display:flex;gap:8px;align-items:flex-start}.fa .btn{min-height:36px;padding:0 14px;font-size:12px}
+.sx{color:var(--or);letter-spacing:2px}
+.msg{font-weight:600;margin:10px 0 0}.err{color:#B42318}.okk{color:#157347}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.demo{background:var(--tint);border:1px solid var(--or);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:14px}
+</style></head><body>
+<div class="top"><div class="w"><div>PRO TEC · Owner area</div><div></div></div></div>
+<main class="w" style="padding:40px 0 60px">
+<div class="demo" id="demo" hidden><b>Demo mode.</b> Data is stored only in this browser. Connect Firebase (see FIREBASE_SETUP.md) to collect real visitor and feedback data.</div>
+<section id="lg" class="oc"><form id="lf"><h1 style="font-size:28px">Owner login</h1>
+<label for="lu">User ID</label><input id="lu" type="text" autocomplete="username" required>
+<label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+<button class="btn" type="submit" style="margin-top:18px">Log in</button><p id="le" class="msg err" role="alert"></p></form></section>
+<section id="db" hidden>
+<div class="bar"><h1 style="font-size:28px">Dashboard</h1><div class="row" style="margin:0"><button class="btn o" id="rf" type="button">Refresh</button><button class="btn o" id="lo" type="button">Log out</button></div></div>
+<p id="de" class="msg err" role="alert"></p>
+<div class="stats"><div class="sc"><b id="s1">0</b><span>Visitors (unique)</span></div><div class="sc"><b id="s2">0</b><span>Total visits</span></div><div class="sc"><b id="s3">0</b><span>Total time spent</span></div><div class="sc"><b id="s4">0</b><span>Average time per visit</span></div></div>
+<div class="ob"><h2>Feedback <small id="fc" style="font-size:14px;font-weight:500;color:var(--mu)"></small></h2><p style="color:var(--mu);margin:0 0 8px;font-size:14px">The latest 20 are kept. When a 21st arrives, the oldest is replaced automatically. Use “Show on website” to put a comment in the home page feedback panel.</p><div id="fl"></div></div>
+<div class="ob"><h2>Showing on the website</h2><div id="pl"></div></div>
+<form id="cf"><h2 style="font-size:22px">Change user ID and password</h2>
+<label for="c0">Current password</label><input id="c0" type="password" autocomplete="current-password" required>
+<label for="c1">New user ID (leave empty to keep)</label><input id="c1" type="text" autocomplete="off">
+<label for="c2">New password (leave empty to keep)</label><input id="c2" type="password" autocomplete="new-password">
+<label for="c3">Confirm new password</label><input id="c3" type="password" autocomplete="new-password">
+<button class="btn" type="submit" style="margin-top:18px">Save changes</button><p id="cm" class="msg" role="status"></p></form>
+</section></main>
+<script src="assets/js/store.js"></script>
+<script>
+var P=window.PROTEC,$=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function dur(s){s=Math.round(s||0);var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'m':m?m+'m '+(s%60)+'s':s+'s'}
+function view(on){$('lg').hidden=on;$('db').hidden=!on}
+if(!P.cloud)$('demo').hidden=false;
+$('lf').onsubmit=function(e){e.preventDefault();$('le').textContent='';
+ P.login($('lu').value.trim(),$('lp').value).then(function(){$('lp').value='';load()}).catch(function(){$('le').textContent='Wrong ID or password.'})};
+$('lo').onclick=function(){P.logout();view(false)};$('rf').onclick=function(){load()};
+function load(){if(!P.ok()){view(false);return}view(true);$('de').textContent='';
+ Promise.all([P.get('stats',true),P.get('feedback',true),P.get('public',true)]).then(function(a){render(a[0]||{},a[1]||{},a[2]||{})})
+ .catch(function(){$('de').textContent='Could not load data. Please log in again or check the Firebase setup.'})}
+function render(st,fb,pub){
+ var v=+st.visits||0,sec=+st.seconds||0;
+ $('s1').textContent=(+st.visitors||0).toLocaleString();$('s2').textContent=v.toLocaleString();$('s3').textContent=dur(sec);$('s4').textContent=v?dur(sec/v):'0s';
+ var a=Object.keys(fb).map(function(k){var o=fb[k];o.k=k;return o}).sort(function(x,y){return y.ts-x.ts}),L=$('fl');L.innerHTML='';
+ $('fc').textContent='('+a.length+' / 20)';
+ if(!a.length)L.appendChild(el('p','', 'No feedback yet.'));
+ a.forEach(function(o){var pk=o.k+'_'+o.ts,on=!!pub[pk],r=Math.max(1,Math.min(5,+o.rating||1));
+  var row=el('div','fr'),m=el('div','m'),h=el('b','',o.name);m.appendChild(h);
+  m.appendChild(el('small','',' · '+o.email+' · '+new Date(o.ts).toLocaleString()));
+  m.appendChild(el('div','sx','★'.repeat(r)+'☆'.repeat(5-r)));m.appendChild(el('p','',o.message));
+  var f=el('div','fa'),b1=el('button','btn o',on?'Hide from website':'Show on website'),b2=el('button','btn o','Delete');b1.type=b2.type='button';
+  b1.onclick=function(){(on?P.del('public/'+pk,true):P.set('public/'+pk,{name:o.name,rating:r,message:o.message,ts:o.ts},true)).then(load).catch(fail)};
+  b2.onclick=function(){if(confirm('Delete this feedback?'))P.del('feedback/'+o.k,true).then(load).catch(fail)};
+  f.appendChild(b1);f.appendChild(b2);row.appendChild(m);row.appendChild(f);L.appendChild(row)});
+ var pl=$('pl'),pk=Object.keys(pub);pl.innerHTML='';
+ if(!pk.length)pl.appendChild(el('p','','Nothing selected yet. The home page shows its default comments until you select one.'));
+ pk.sort(function(x,y){return pub[y].ts-pub[x].ts}).forEach(function(k){var o=pub[k],row=el('div','fr'),m=el('div','m');
+  m.appendChild(el('b','',o.name));m.appendChild(el('div','sx','★'.repeat(o.rating)+'☆'.repeat(5-o.rating)));m.appendChild(el('p','',o.message));
+  var f=el('div','fa'),b=el('button','btn o','Remove');b.type='button';b.onclick=function(){P.del('public/'+k,true).then(load).catch(fail)};
+  f.appendChild(b);row.appendChild(m);row.appendChild(f);pl.appendChild(row)})}
+function fail(){$('de').textContent='That action failed. Please log in again.'}
+$('cf').onsubmit=function(e){e.preventDefault();var m=$('cm'),nid=$('c1').value.trim(),npw=$('c2').value;m.className='msg err';
+ if(!nid&&!npw){m.textContent='Enter a new ID or a new password.';return}
+ if(nid&&!/^[A-Za-z0-9._-]{3,30}$/.test(nid)){m.textContent='ID must be 3–30 letters, numbers, dot, dash or underscore.';return}
+ if(npw&&npw.length<6){m.textContent='Password must be at least 6 characters.';return}
+ if(npw!==$('c3').value){m.textContent='New passwords do not match.';return}
+ P.change($('c0').value,nid,npw).then(function(){m.className='msg okk';m.textContent='Saved. Use the new details next time you log in.';$('cf').reset()}).catch(function(){m.textContent='Current password is wrong, or the change failed.'})};
+load();
+</script></body></html>
