@@ -2,7 +2,7 @@
    Paste your Firebase details into CFG below (see FIREBASE_SETUP.md).
    Left empty = demo mode: data stays in this browser only. */
 (function(){
-var CFG={apiKey:'',dbUrl:''};
+var CFG={apiKey:'AIzaSyDIw67kY9xgCa6M0gtc0L_DBySHN5Qg20k',dbUrl:'https://protec-5003e-default-rtdb.asia-southeast1.firebasedatabase.app'};
 var cloud=!!(CFG.apiKey&&CFG.dbUrl),base=CFG.dbUrl.replace(/\/$/,''),ss=sessionStorage,S=window.PROTEC={cloud:cloud};
 var DEF={id:'Protec',pw:'Protec@123'};
 function J(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
