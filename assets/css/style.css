@@ -123,3 +123,24 @@ body.cc input,body.cc textarea,body.cc select{cursor:auto}
 @media(max-width:900px){.pp-top,.two2,.sp2,.feat{grid-template-columns:1fr}.pp-img,.pp-sym{box-shadow:8px 8px 0 var(--or)}}
 
 .pc .pimg{width:100%;height:190px;object-fit:cover;display:block;border-bottom:1px solid var(--or)}
+
+/* Customer feedback: upward-scrolling comments with blurred bottom, and feedback form */
+.fbv{position:relative;max-width:760px;height:480px;margin:0 auto;overflow:hidden;border-radius:14px;background:var(--tint);border:1px solid var(--bd)}
+.fbt{animation:fbup 24s linear infinite}.fbv:hover .fbt{animation-play-state:paused}
+.fbs{display:flex;flex-direction:column;gap:20px;padding:20px 24px}
+@keyframes fbup{to{transform:translateY(-50%)}}
+.fbv:before{content:"";position:absolute;left:0;right:0;top:0;height:10%;background:linear-gradient(var(--tint),rgba(255,243,230,0));z-index:2;pointer-events:none}
+.fbv:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;z-index:2;pointer-events:none;background:linear-gradient(rgba(255,243,230,0),var(--tint));-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
+.fbc{background:#fff;border:1px solid var(--bd);border-left:5px solid var(--or);border-radius:10px;padding:26px 28px;box-shadow:0 4px 18px rgba(194,86,10,.08)}
+.fbh{display:flex;align-items:center;gap:14px}.fbh b{display:block;font-family:Poppins,sans-serif;font-size:18px}.fbc .st{color:var(--or);letter-spacing:3px;font-size:16px}
+.fba{width:48px;height:48px;border-radius:50%;background:var(--od);color:#fff;font:600 20px Poppins,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+.fbc p{font-size:19px;line-height:1.55;margin:14px 0 0}
+.fbform{max-width:760px;margin:40px auto 0}
+.strs{position:relative;display:inline-flex;flex-direction:row-reverse;gap:4px}
+.strs input{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0;pointer-events:none}
+.strs label{margin:0;font-size:36px;line-height:1;color:#D1D5DB;cursor:pointer}
+.strs input:checked~label,.strs label:hover,.strs label:hover~label{color:var(--or)}
+.strs input:focus-visible+label{outline:3px solid var(--or);border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:700px){.fbv{height:420px}.fbc{padding:20px}.fbc p{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.fbt{animation:none}.fbv{overflow-y:auto}.fbs[aria-hidden]{display:none}}
