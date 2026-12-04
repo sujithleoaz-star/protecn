@@ -144,3 +144,8 @@ body.cc input,body.cc textarea,body.cc select{cursor:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:800px){.fbrow{grid-template-columns:1fr}.fbv{height:260px}}
 @media(prefers-reduced-motion:reduce){.fbt{animation:none;position:static}.fbv{overflow-y:auto}.fbs[aria-hidden]{display:none}}
+
+/* Recent projects cards */
+.pj{background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(194,86,10,.08)}
+.pj img{width:100%;height:230px;object-fit:cover;display:block;background:var(--tint)}
+.pj .b{padding:14px 16px}.pj h3{font-size:17px;margin:0}.pj small{color:var(--or);font-weight:600}.pj p{color:var(--mu);margin:6px 0 0;font-size:14px}
