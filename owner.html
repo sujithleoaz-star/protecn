@@ -19,6 +19,9 @@
 .msg{font-weight:600;margin:10px 0 0}.err{color:#B42318}.okk{color:#157347}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .demo{background:var(--tint);border:1px solid var(--or);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:14px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:18px}
+.pi{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:#fff}.pi img{width:100%;height:130px;object-fit:cover;display:block;background:var(--tint)}
+.pi div{padding:10px 12px;font-size:13px}.pi b{display:block;font-size:14px}.pi small{color:var(--mu)}.pi .btn{min-height:32px;padding:0 12px;font-size:12px;margin-top:8px}
 </style></head><body>
 <div class="top"><div class="w"><div>PRO TEC · Owner area</div><div></div></div></div>
 <main class="w" style="padding:40px 0 60px">
@@ -33,6 +36,18 @@
 <div class="stats"><div class="sc"><b id="s1">0</b><span>Visitors (unique)</span></div><div class="sc"><b id="s2">0</b><span>Total visits</span></div><div class="sc"><b id="s3">0</b><span>Total time spent</span></div><div class="sc"><b id="s4">0</b><span>Average time per visit</span></div></div>
 <div class="ob"><h2>Feedback <small id="fc" style="font-size:14px;font-weight:500;color:var(--mu)"></small></h2><p style="color:var(--mu);margin:0 0 8px;font-size:14px">The latest 20 are kept. When a 21st arrives, the oldest is replaced automatically. Use “Show on website” to put a comment in the home page feedback panel.</p><div id="fl"></div></div>
 <div class="ob"><h2>Showing on the website</h2><div id="pl"></div></div>
+<div class="ob" id="pj"><h2>Project photos</h2>
+<p style="color:var(--mu);margin:0 0 12px;font-size:14px">Photos are saved in the website's <b>assets/images/projects</b> folder on GitHub and shown under “Recent projects” on the matching product page (for example, a Residential Garage Door photo appears on the Residential Garage Door page). Deleting a photo here also deletes it from GitHub.</p>
+<div id="gh0"><label for="gt">GitHub token (connect once on this device)</label><input id="gt" type="password" autocomplete="off" placeholder="github_pat_...">
+<button class="btn" id="gsv" type="button" style="margin-top:12px">Connect GitHub</button><p id="gm" class="msg err" role="alert"></p></div>
+<div id="gh1" hidden><span class="okk" style="font-weight:600">✓ GitHub connected on this device.</span> <button class="btn o" id="gdx" type="button" style="min-height:32px;padding:0 12px;font-size:12px;margin-left:8px">Disconnect</button></div>
+<form id="pf" style="box-shadow:none;border:0;padding:0;margin-top:14px">
+<label for="pc">Product category</label><select id="pc" required></select>
+<label for="ps">Sub product</label><select id="ps" required></select>
+<label for="pr">Remarks</label><textarea id="pr" rows="2" maxlength="200" placeholder="e.g. Villa in Anna Nagar, 4 m sliding gate"></textarea>
+<label for="pu">Photos (you can pick several)</label><input id="pu" type="file" accept="image/*" multiple required>
+<button class="btn" type="submit" style="margin-top:14px">Upload photos</button><p id="pm" class="msg" role="status"></p></form>
+<div class="pg" id="pgl"></div></div>
 <form id="cf"><h2 style="font-size:22px">Change user ID and password</h2>
 <label for="c0">Current password</label><input id="c0" type="password" autocomplete="current-password" required>
 <label for="c1">New user ID (leave empty to keep)</label><input id="c1" type="text" autocomplete="off">
@@ -50,7 +65,7 @@ if(!P.cloud)$('demo').hidden=false;
 $('lf').onsubmit=function(e){e.preventDefault();$('le').textContent='';
  P.login($('lu').value.trim(),$('lp').value).then(function(){$('lp').value='';load()}).catch(function(){$('le').textContent='Wrong ID or password.'})};
 $('lo').onclick=function(){P.logout();view(false)};$('rf').onclick=function(){load()};
-function load(){if(!P.ok()){view(false);return}view(true);$('de').textContent='';
+function load(){if(!P.ok()){view(false);return}view(true);pjLoad();$('de').textContent='';
  Promise.all([P.get('stats',true),P.get('feedback',true),P.get('public',true)]).then(function(a){render(a[0]||{},a[1]||{},a[2]||{})})
  .catch(function(){$('de').textContent='Could not load data. Please log in again or check the Firebase setup.'})}
 function render(st,fb,pub){
@@ -80,5 +95,46 @@ $('cf').onsubmit=function(e){e.preventDefault();var m=$('cm'),nid=$('c1').value.
  if(npw&&npw.length<6){m.textContent='Password must be at least 6 characters.';return}
  if(npw!==$('c3').value){m.textContent='New passwords do not match.';return}
  P.change($('c0').value,nid,npw).then(function(){m.className='msg okk';m.textContent='Saved. Use the new details next time you log in.';$('cf').reset()}).catch(function(){m.textContent='Current password is wrong, or the change failed.'})};
+/* ---- project photos (saved to GitHub, listed in Firebase) ---- */
+var GH={owner:'sujithleoaz-star',repo:'protecn',branch:'main',dir:'assets/images/projects'};
+var CATS={'Automatic Gates':['Automatic Sliding Gate','Automatic Swing Gate','Retractable Gate'],'Automatic Doors':['Automatic Sliding Door','Automatic Swing Door'],'Boom Barriers':['Straight Boom Barrier','Folding Boom Barrier'],'Motorised Rolling Shutters':['Aluminium Rolling Shutter','GI Rolling Shutter'],'Overhead Sectional Doors':['Residential Garage Door','Industrial Sectional Door'],'High-Performance Doors':['Modular High-Speed Door','Self-Reset High-Speed Door','Clean Room Door','Fast Pack Door'],'Docking Solutions':['Dock Leveler','Dock Shelter & Accessories'],'Access Control':['Access Control'],'Operators':['Operators']};
+var cur={};
+function tk(){return localStorage.getItem('protec_gh')||''}
+function opts(sel,a){sel.innerHTML='';a.forEach(function(x){var o=document.createElement('option');o.textContent=x;sel.appendChild(o)})}
+function fillSubs(){opts($('ps'),CATS[$('pc').value]||[])}
+opts($('pc'),Object.keys(CATS));fillSubs();$('pc').onchange=fillSubs;
+function ghView(){$('gh0').hidden=!!tk();$('gh1').hidden=!tk()}ghView();
+$('gdx').onclick=function(){localStorage.removeItem('protec_gh');ghView()};
+$('gsv').onclick=function(){var t=$('gt').value.trim();$('gm').textContent='';if(!t)return;
+ fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo,{headers:{Authorization:'Bearer '+t}}).then(function(r){if(!r.ok)throw 0;localStorage.setItem('protec_gh',t);$('gt').value='';ghView()})
+ .catch(function(){$('gm').textContent='That token did not work. Check it is correct and has access to the '+GH.repo+' repository.'})};
+function gh(m,path,b){return fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+path+(m==='GET'?'?ref='+GH.branch:''),{method:m,cache:'no-store',headers:{Authorization:'Bearer '+tk(),Accept:'application/vnd.github+json'},body:b?JSON.stringify(b):undefined})
+ .then(function(r){return r.json().then(function(d){if(!r.ok){var e=new Error(d.message||('Error '+r.status));e.status=r.status;throw e}return d})})}
+function slugOf(x){return x.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+function maxN(slug){var n=0,re=new RegExp('^'+slug+'-project-(\\d+)$');Object.keys(cur).forEach(function(k){var m=re.exec(k);if(m)n=Math.max(n,+m[1])});return n}
+function toJpeg(f){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas'),x;c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('Could not convert the image'))},'image/jpeg',.85)};im.onerror=function(){rej(new Error('This image format is not supported. Please use JPG or PNG.'))};im.src=u})}
+function b64(b){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result.split(',')[1])};r.readAsDataURL(b)})}
+function up(c64,slug,n,t){var base=slug+'-project-'+n;return gh('PUT',GH.dir+'/'+base+'.jpg',{message:'Add project photo '+base,content:c64,branch:GH.branch}).then(function(r){return{base:base,n:n,sha:r.content.sha}}).catch(function(e){if(e.status===422&&t<5)return up(c64,slug,n+1,t+1);throw e})}
+$('pf').onsubmit=function(e){e.preventDefault();var m=$('pm'),F=e.target,files=[].slice.call($('pu').files),cat=$('pc').value,sub=$('ps').value,rem=$('pr').value.trim(),btn=F.querySelector('button[type=submit]');
+ if(!tk()){m.className='msg err';m.textContent='Connect GitHub first (see above).';return}
+ var slug=slugOf(sub),n=maxN(slug),done=0;btn.disabled=true;m.className='msg';
+ (function next(i){if(i>=files.length){m.className='msg okk';m.textContent='Uploaded '+done+' photo(s). It can take about a minute to appear on the website.';F.reset();fillSubs();btn.disabled=false;pjLoad();return}
+  m.textContent='Uploading '+(i+1)+' of '+files.length+'...';
+  toJpeg(files[i]).then(b64).then(function(c){return up(c,slug,n+1,0)}).then(function(r){n=r.n;
+   return P.set('projects/'+r.base,{cat:cat,sub:sub,remark:rem,file:r.base+'.jpg',sha:r.sha,ts:Date.now()},true)}).then(function(){done++;next(i+1)})
+  .catch(function(er){m.className='msg err';m.textContent='Stopped: '+er.message+(done?' ('+done+' uploaded before this).':'');btn.disabled=false;pjLoad()})})(0)};
+function pjLoad(){P.get('projects').then(function(d){cur=d||{};var L=$('pgl');L.innerHTML='';
+ var a=Object.keys(cur).map(function(k){var o=cur[k];o.k=k;return o}).sort(function(x,y){return y.ts-x.ts});
+ if(!a.length){L.appendChild(el('p','','No project photos yet.'));return}
+ a.forEach(function(o){var c=el('div','pi'),im=document.createElement('img'),d2=el('div'),b=el('button','btn o','Delete');b.type='button';
+  im.alt='';im.loading='lazy';im.src='https://raw.githubusercontent.com/'+GH.owner+'/'+GH.repo+'/'+GH.branch+'/'+GH.dir+'/'+o.file;im.onerror=function(){im.onerror=null;im.src='assets/images/projects/'+o.file};
+  d2.appendChild(el('b','',o.sub));d2.appendChild(el('small','',o.cat));if(o.remark)d2.appendChild(el('div','',o.remark));d2.appendChild(el('small','',o.file));d2.appendChild(document.createElement('br'));d2.appendChild(b);
+  b.onclick=function(){delPj(o)};c.appendChild(im);c.appendChild(d2);L.appendChild(c)})}).catch(function(){})}
+function delPj(o){if(!confirm('Delete this photo from the website and from GitHub?'))return;var m=$('pm'),path=GH.dir+'/'+o.file;
+ if(!tk()){m.className='msg err';m.textContent='Connect GitHub first (see above).';return}
+ gh('GET',path).then(function(d){return gh('DELETE',path,{message:'Delete project photo '+o.k,sha:d.sha,branch:GH.branch})}).catch(function(e){if(e.status!==404)throw e})
+ .then(function(){return P.del('projects/'+o.k,true)}).then(function(){m.className='msg okk';m.textContent='Deleted.';pjLoad()})
+ .catch(function(e){m.className='msg err';m.textContent='Delete failed: '+e.message})}
+
 load();
 </script></body></html>
