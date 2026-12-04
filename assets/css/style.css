@@ -147,5 +147,10 @@ body.cc input,body.cc textarea,body.cc select{cursor:auto}
 
 /* Recent projects cards */
 .pj{background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(194,86,10,.08)}
-.pj img{width:100%;height:230px;object-fit:cover;display:block;background:var(--tint)}
+.pj img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block;background:var(--tint);cursor:zoom-in}
 .pj .b{padding:14px 16px}.pj h3{font-size:17px;margin:0}.pj small{color:var(--or);font-weight:600}.pj p{color:var(--mu);margin:6px 0 0;font-size:14px}
+#recent .g{grid-template-columns:repeat(auto-fill,minmax(220px,300px));justify-content:center;gap:20px}
+.pj .b{padding:10px 14px}.pj p{margin:0}
+.lb{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lb button{position:absolute;top:14px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;font-size:26px;line-height:1;cursor:pointer}
