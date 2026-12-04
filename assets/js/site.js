@@ -16,3 +16,20 @@ document.documentElement.addEventListener('mouseleave',function(){document.body.
 document.documentElement.addEventListener('mouseenter',function(){if(on)document.body.classList.add('cur-on')});
 (function loop(){rx+=(mx-rx)*(calm?1:.18);ry+=(my-ry)*(calm?1:.18);ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';requestAnimationFrame(loop)})();
 })();
+
+/* Recent projects on product pages: photos uploaded from the owner page */
+(function(){
+var R=document.getElementById('recent'),P=window.PROTEC;if(!R||!P)return;
+var sub=R.getAttribute('data-sub'),cat=R.getAttribute('data-cat'),G=R.querySelector('.g');
+P.get('projects').then(function(d){
+ var a=d?Object.keys(d).map(function(k){return d[k]}).filter(function(o){return sub?o.sub===sub:o.cat===cat}).sort(function(x,y){return(y.ts||0)-(x.ts||0)}):[];
+ if(!a.length)return;
+ var n=6,more=document.createElement('button');more.type='button';more.className='btn o';more.textContent='Show more';more.style.cssText='display:block;margin:24px auto 0';
+ function draw(){G.innerHTML='';a.slice(0,n).forEach(function(o){var c=document.createElement('div');c.className='pj';
+  c.innerHTML='<img loading="lazy" alt=""><div class="b"><h3></h3><p></p></div>';
+  var i=c.querySelector('img');i.src='../assets/images/projects/'+o.file;i.alt=o.sub+' project by PRO TEC';i.onerror=function(){c.remove()};
+  var h=c.querySelector('h3');if(sub)h.remove();else h.textContent=o.sub;
+  var p=c.querySelector('p');if(o.remark)p.textContent=o.remark;else p.remove();
+  if(!o.remark&&sub)c.querySelector('.b').remove();G.appendChild(c)});
+  more.style.display=a.length>n?'block':'none'}
+ more.onclick=function(){n+=6;draw()};G.parentNode.appendChild(more);draw();R.hidden=false}).catch(function(){})})();
