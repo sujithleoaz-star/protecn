@@ -7,7 +7,7 @@ document.querySelector('.arw.prev').addEventListener('click',function(){go(i-1);
 document.querySelector('.arw.next').addEventListener('click',function(){go(i+1);run()});
 document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var v=function(x){return document.getElementById(x).value.trim()};
 var t='Hi PRO TEC, I would like a free site inspection.\nName: '+v('n')+'\nMobile: '+v('m')+'\nProduct: '+v('p')+(v('l')?'\nLocation: '+v('l'):'')+(v('t')?'\nMessage: '+v('t'):'');
-window.open('https://wa.me/919344488088?text='+encodeURIComponent(t),'_blank','noopener')});
+window.open('https://wa.me/919344318088?text='+encodeURIComponent(t),'_blank','noopener')});
 
 /* Feedback: saves for the owner dashboard and shows owner-approved comments */
 (function(){
@@ -26,7 +26,7 @@ F.addEventListener('submit',function(e){e.preventDefault();
  var g=function(x){return document.getElementById(x).value.trim()},r=document.querySelector('input[name="rating"]:checked'),
  d={name:g('fn').slice(0,80),email:g('fe').slice(0,120),rating:+r.value,message:g('fm').slice(0,600),ts:Date.now()},
  st=document.getElementById('fbs'),b=F.querySelector('button');
- if(!P.cloud)window.open('https://wa.me/919344488088?text='+encodeURIComponent('Hi PRO TEC, here is my feedback.\nName: '+d.name+'\nEmail: '+d.email+'\nRating: '+d.rating+'/5\nFeedback: '+d.message),'_blank','noopener');
+ if(!P.cloud)window.open('https://wa.me/919344318088?text='+encodeURIComponent('Hi PRO TEC, here is my feedback.\nName: '+d.name+'\nEmail: '+d.email+'\nRating: '+d.rating+'/5\nFeedback: '+d.message),'_blank','noopener');
  b.disabled=true;st.textContent='';
  P.get('meta/fbnext').then(function(n){n=+n||0;return P.set('feedback/s'+n,d).then(function(){return P.set('meta/fbnext',(n+1)%20)})})
  .then(function(){F.reset();st.textContent='Thank you! Your feedback has been sent.'})
